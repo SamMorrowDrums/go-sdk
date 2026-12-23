@@ -17,7 +17,9 @@
 //
 // A server builds a card with [BuildServerCard], serves it next to its
 // Streamable HTTP endpoint with [NewHandler], and lists it in an AI Catalog
-// with [NewCatalogHandler].
+// with [NewCatalogHandler]. A client fetches cards with [FetchServerCard],
+// [FetchCatalog] and [DiscoverServerCards], and checks [TrustedExtensionsInfo]
+// before relying on a remote's extensionsInfo.
 //
 // The endpoint URL passed to [NewHandler] must be the server's public URL. The
 // handlers never derive it from the request's Host header.

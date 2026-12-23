@@ -19,8 +19,8 @@ the live connection, including `server/discover`, as authoritative.
 Clients find cards through an
 [AI Catalog](https://github.com/Agent-Card/ai-catalog), which a domain may
 publish at `/.well-known/ai-catalog.json`. The recommended location for a card
-is `<streamable-http-url>/server-card`. The Go SDK serves cards and catalogs;
-client-side discovery is not yet provided.
+is `<streamable-http-url>/server-card`. The Go SDK serves cards and catalogs,
+and fetches them as a client.
 
 ## Serve a card and an AI Catalog
 
@@ -53,6 +53,27 @@ Both handlers answer `GET` and `HEAD` with the document's media type,
 `Cache-Control: public, max-age=3600`, and a content-derived `ETag`, and return
 `304 Not Modified` when `If-None-Match` matches. They allow cross-origin reads,
 expose `ETag`, and answer `OPTIONS` preflight requests with `204 No Content`.
+
+## Discover cards as a client
+
+`FetchServerCard` fetches a card from a known URL, and `FetchCatalog` fetches a
+domain's AI Catalog. `DiscoverServerCards` then returns each Server Card entry
+of the catalog: it fetches `url` entries and reads `data` entries inline, and a
+failing entry does not stop the others. Cards and catalogs are validated, and a
+plain HTTP URL is refused unless its host is loopback.
+
+All three take an optional `*http.Client`; use it to set TLS, proxies,
+timeouts, or an outbound network policy against server-side request forgery.
+Redirects are never followed, so a `3xx` response is an error.
+Set `FetchOptions.ETag` to a previous response's ETag to send `If-None-Match`;
+a `304` sets `NotModified`, and the caller keeps its copy.
+
+A result's `TrustedOrigin` is set only when the card came over HTTPS, and
+never for an inline card. With your own client, it is set only if you also set
+`FetchOptions.NoRedirects` to confirm that the client never follows redirects. `TrustedExtensionsInfo` returns a
+remote's `extensionsInfo` only when the remote's URL, after variable
+substitution, is on that origin. Card contents are otherwise advisory: compare
+the card's `name` and `version` with the live `serverInfo` after connecting.
 
 ## Security
 

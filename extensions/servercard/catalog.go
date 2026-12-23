@@ -51,7 +51,8 @@ type CatalogOptions struct {
 	Host *CatalogHost
 }
 
-type catalog struct {
+// Catalog is an AI Catalog document.
+type Catalog struct {
 	SpecVersion string         `json:"specVersion"`
 	Host        *CatalogHost   `json:"host,omitempty"`
 	Entries     []CatalogEntry `json:"entries"`
@@ -65,7 +66,7 @@ type catalog struct {
 // two entries share an identifier. Like [Handler], it answers GET, HEAD and
 // OPTIONS with discovery CORS, caching and ETag headers.
 func NewCatalogHandler(entries []CatalogEntry, opts *CatalogOptions) (http.Handler, error) {
-	doc := catalog{SpecVersion: CatalogSpecVersion, Entries: make([]CatalogEntry, 0, len(entries))}
+	doc := Catalog{SpecVersion: CatalogSpecVersion, Entries: make([]CatalogEntry, 0, len(entries))}
 	if opts != nil && opts.Host != nil {
 		if err := validateHost(opts.Host); err != nil {
 			return nil, err
